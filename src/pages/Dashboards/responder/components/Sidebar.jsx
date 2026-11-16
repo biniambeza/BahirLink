@@ -12,8 +12,9 @@ import { motion, AnimatePresence } from "framer-motion";
 import { jwtDecode } from "jwt-decode";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import { API_BASE } from "../../../../config/api";
 
-const BASE_URL = "https://bahirlink-backend-1.onrender.com";
+const BASE_URL = API_BASE;
 
 // ─── LOGOUT MODAL ─────────────────────────────────────────────────────────────
 const LogoutModal = ({ onConfirm, onCancel }) => (

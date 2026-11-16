@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import axios from "axios";
 import { Users } from "lucide-react";
+import { API_BASE } from "../../../../config/api";
 
 const UsersPage = () => {
   const [users, setUsers] = useState([]);
@@ -19,7 +20,7 @@ const UsersPage = () => {
         if (!token) throw new Error("User not logged in");
 
         const { data } = await axios.get(
-          "https://bahirlink-backend-1.onrender.com/api/users/all",
+          `${API_BASE}/api/users/all`,
           {
             headers: { Authorization: `Bearer ${token}` },
           },

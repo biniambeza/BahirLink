@@ -1091,8 +1091,9 @@ import {
   Eye,
 } from "lucide-react";
 import axios from "axios";
+import { API_BASE, authHeaders } from "../../../../config/api";
 
-const BASE_URL = "https://bahirlink-backend-1.onrender.com";
+const BASE_URL = API_BASE;
 
 const API_ENDPOINTS = {
   caseDetail: (id) => `${BASE_URL}/api/cases/${id}`,
@@ -1597,7 +1598,11 @@ const CaseDetailPage = () => {
     if (newStatus === caseData?.status) return;
     setUpdating(true);
     try {
-      await axios.put(API_ENDPOINTS.caseStatus(id), { status: newStatus });
+      await axios.put(
+        API_ENDPOINTS.caseStatus(id),
+        { status: newStatus },
+        { headers: authHeaders() },
+      );
       await fetchCaseDetail();
     } catch {
       alert("Status update failed. Please try again.");

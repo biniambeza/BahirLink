@@ -11,9 +11,11 @@ import {
 } from "lucide-react";
 import axios from "axios";
 import { motion, AnimatePresence } from "framer-motion";
+import { API_BASE, authHeaders } from "../../../../config/api";
 
 // Hardcoded directly to production backend service environment
-const API_BASE = "https://bahirlink-backend-1.onrender.com";
+
+const API_URL = `${API_BASE}/api/kebele`;
 
 const KebelePage = () => {
   const [kebeles, setKebeles] = useState([]);
@@ -27,7 +29,6 @@ const KebelePage = () => {
   const [saving, setSaving] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
 
-  const API_URL = `${API_BASE}/api/kebele`;
 
   const fetchKebeles = async () => {
     try {
@@ -69,9 +70,11 @@ const KebelePage = () => {
     try {
       setSaving(true);
       if (editMode) {
-        await axios.put(`${API_URL}/${selectedId}`, formData);
+        await axios.put(`${API_URL}/${selectedId}`, formData, {
+          headers: authHeaders(),
+        });
       } else {
-        await axios.post(API_URL, formData);
+        await axios.post(API_URL, formData, { headers: authHeaders() });
       }
       setShowPanel(false);
       fetchKebeles();

@@ -38,8 +38,9 @@ import {
   Pie,
   Cell,
 } from "recharts";
+import { API_BASE } from "../../../../config/api";
 
-const BASE_URL = "https://bahirlink-backend-1.onrender.com";
+const BASE_URL = API_BASE;
 
 // ─── PALETTE ─────────────────────────────────────────────────────────────────
 const DEFAULT_PALETTE = [

@@ -15,18 +15,29 @@ import {
   Activity,
 } from "lucide-react";
 import axios from "axios";
+import { API_BASE } from "../../config/api";
+import {
+  clearSession,
+  dashboardRoleFor,
+  decodeToken,
+  setMustChangePassword,
+} from "../../config/session";
 
-const API_BASE = (() => {
-  try {
-    return window.location.hostname === "localhost"
-      ? "http://localhost:5000"
-      : "https://bahirlink-backend-1.onrender.com";
-  } catch {
-    return "https://bahirlink-backend-1.onrender.com";
-  }
-})();
+const NO_ACCESS_MESSAGE =
+  "This account does not have access to the dashboard";
 
-const RENDER_FALLBACK = "https://bahirlink-backend-1.onrender.com";
+// HTTP statuses that mean "these credentials don't belong to this account
+// type" — the only case in which we try the next login endpoint.
+const NOT_THIS_ACCOUNT_STATUSES = new Set([400, 401, 404]);
+
+const LOGIN_ENDPOINTS = {
+  user: `${API_BASE}/api/users/login`,
+  agency: `${API_BASE}/api/agency/agent-login`,
+  responder: `${API_BASE}/api/responderTeam/login`,
+};
+
+const pickServerMessage = (err) =>
+  err?.response?.data?.message || err?.response?.data?.error || "";
 
 const LoginPage = () => {
   const navigate = useNavigate();
@@ -43,126 +54,119 @@ const LoginPage = () => {
     setLoading(true);
     setError("");
 
-    const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim());
+    const identifier = form.email.trim();
+    const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier);
 
-    let endpoints = [];
-    if (!isEmail) {
-      endpoints = [
-        { url: `${API_BASE}/api/agency/agent-login`, fallbackUrl: `${RENDER_FALLBACK}/api/agency/agent-login`, role: "agency" },
-      ];
-    } else {
-      endpoints = [
-        { url: `${API_BASE}/api/users/login`, fallbackUrl: `${RENDER_FALLBACK}/api/users/login`, role: "admin" },
-        { url: `${API_BASE}/api/users/login`, fallbackUrl: `${RENDER_FALLBACK}/api/users/login`, role: "service-admin" },
-        { url: `${API_BASE}/api/agency/agent-login`, fallbackUrl: `${RENDER_FALLBACK}/api/agency/agent-login`, role: "agency" },
-        { url: `${API_BASE}/api/responderTeam/login`, fallbackUrl: `${RENDER_FALLBACK}/api/responderTeam/login`, role: "responder" },
-      ];
-    }
+    // Usernames only exist on agency accounts; emails may belong to any type.
+    const kinds = isEmail ? ["user", "agency", "responder"] : ["agency"];
 
     try {
-      localStorage.clear();
-      let successfulAuth = null;
+      clearSession();
 
-      for (const ep of endpoints) {
+      let session = null;
+      let deniedAccount = false;
+      const rejectionMessages = [];
+
+      for (const kind of kinds) {
+        let res;
         try {
-          let res;
-          try {
-            // Attempt initial target url (could be localhost or Render)
-            res = await axios.post(ep.url, {
-              username: form.email.trim(),
-              email: form.email.trim(),
-              password: form.password,
-            });
-          } catch (primaryErr) {
-            // If primary endpoint fails and fallback is different (e.g. localhost was down), try Render API
-            if (ep.url !== ep.fallbackUrl) {
-              res = await axios.post(ep.fallbackUrl, {
-                username: form.email.trim(),
-                email: form.email.trim(),
-                password: form.password,
-              });
-            } else {
-              throw primaryErr;
-            }
-          }
-
-          const token = res.data.token || res.data.accessToken;
-          if (!token) continue;
-
-          successfulAuth = {
-            resData: res.data,
-            role: ep.role,
-            token,
-          };
-
-          break;
+          res = await axios.post(LOGIN_ENDPOINTS[kind], {
+            username: identifier,
+            email: identifier,
+            password: form.password,
+          });
         } catch (err) {
+          const status = err?.response?.status;
+          if (status && NOT_THIS_ACCOUNT_STATUSES.has(status)) {
+            const msg = pickServerMessage(err);
+            if (msg) rejectionMessages.push(msg);
+            continue; // not this account type — try the next endpoint
+          }
+          // Network failure, 403, 5xx, ... — a real error, surface it.
+          throw new Error(
+            pickServerMessage(err) ||
+              (err?.response
+                ? `Login failed (server error ${status}). Please try again.`
+                : "Unable to reach the server. Check your connection and try again."),
+          );
+        }
+
+        const data = res?.data || {};
+        const token = data.token || data.accessToken;
+        if (!token) continue;
+
+        const claims = decodeToken(token) || {};
+        const accountData =
+          data.user ||
+          data.agency ||
+          data.agent ||
+          data.responder ||
+          data.responderTeam ||
+          {};
+
+        // Identity comes from the server: token claims first; if the token
+        // predates `type`, fall back to what this endpoint authenticates and
+        // the role field the server returned. Never assume admin.
+        const type = claims.type || kind;
+        const role =
+          type === "user" ? claims.role || data.user?.role : claims.role;
+
+        const dashboardRole = dashboardRoleFor({ type, role });
+        if (!dashboardRole) {
+          deniedAccount = true;
           continue;
         }
+
+        session = { data, token, dashboardRole, accountData };
+        break;
       }
 
-      if (successfulAuth) {
-        const { resData, role, token } = successfulAuth;
-
-        const rawUserData =
-          resData.user ||
-          resData.agency ||
-          resData.agent ||
-          resData.responder ||
-          resData.responderTeam ||
-          resData[role];
-        const userData = rawUserData || {};
-
-        localStorage.setItem("token", token);
-
-        if (
-          role === "service-admin" ||
-          (role === "admin" && userData?.role === "serviceadmin")
-        ) {
-          localStorage.setItem("role", "service-admin");
-          localStorage.setItem(
-            "user",
-            JSON.stringify({ ...userData, role: "serviceadmin" }),
-          );
-        } else {
-          localStorage.setItem("role", role);
-        }
-
-        if (role === "responder") {
-          localStorage.setItem("responder", JSON.stringify(userData));
-          const teamId = userData?.responderTeamId ?? userData?.id;
-          if (teamId) localStorage.setItem("responderTeamId", String(teamId));
-        } else if (
-          role !== "service-admin" &&
-          !(role === "admin" && userData?.role === "serviceadmin")
-        ) {
-          localStorage.setItem("user", JSON.stringify({ ...userData, role }));
-        }
-
-        if (role === "agency") {
-          localStorage.setItem("agency", JSON.stringify(userData));
-        }
-
-        if (resData.mustChangePassword) {
-          setLoading(false);
-          return navigate("/change-password");
-        }
-
-        const targetRole =
-          role === "service-admin" ||
-          (role === "admin" && userData?.role === "serviceadmin")
-            ? "service-admin"
-            : role;
-
-        setLoading(false);
-        return navigate(`/dashboard/${targetRole}`);
-      } else {
-        throw new Error("Personnel record not found in secure database.");
+      if (!session) {
+        if (deniedAccount) throw new Error(NO_ACCESS_MESSAGE);
+        const specific = rejectionMessages.find(
+          (m) => !/not found|invalid|missing|required/i.test(m),
+        );
+        throw new Error(specific || "Invalid email or password.");
       }
+
+      const { data, token, dashboardRole, accountData } = session;
+      localStorage.setItem("token", token);
+      localStorage.setItem("role", dashboardRole);
+
+      if (dashboardRole === "admin") {
+        localStorage.setItem(
+          "user",
+          JSON.stringify({ ...accountData, role: "admin" }),
+        );
+      } else if (dashboardRole === "service-admin") {
+        localStorage.setItem(
+          "user",
+          JSON.stringify({ ...accountData, role: "serviceadmin" }),
+        );
+      } else if (dashboardRole === "agency") {
+        localStorage.setItem(
+          "user",
+          JSON.stringify({ ...accountData, role: "agency" }),
+        );
+        localStorage.setItem("agency", JSON.stringify(accountData));
+      } else if (dashboardRole === "responder") {
+        localStorage.setItem("responder", JSON.stringify(accountData));
+        const teamId = accountData?.responderTeamId ?? accountData?.id;
+        if (teamId) localStorage.setItem("responderTeamId", String(teamId));
+      }
+
+      setLoading(false);
+
+      // users/login sets mustChangePassword after a temporary-password login;
+      // the session stays locked to /change-password until it is changed.
+      if (data.mustChangePassword === true) {
+        setMustChangePassword(true);
+        return navigate("/change-password", { replace: true });
+      }
+      return navigate(`/dashboard/${dashboardRole}`);
     } catch (err) {
-      setError(
-        err.response?.data?.message || err.message || "Authentication failed.",
-      );
+      clearSession();
+      setError(err?.message || "Authentication failed.");
       setLoading(false);
     }
   };

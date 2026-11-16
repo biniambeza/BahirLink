@@ -23,11 +23,12 @@ import {
   Clock,
   TriangleAlert,
 } from "lucide-react";
+import { API_BASE } from "../../../../config/api";
 
 /* ═══════════════════════════════════════════════════════
    CONSTANTS
 ═══════════════════════════════════════════════════════ */
-const BASE_URL = "https://bahirlink-backend-1.onrender.com";
+const BASE_URL = API_BASE;
 
 /**
  * Mirrors the backend's emergencyTypeToAgencyType map — but inverted.
@@ -269,7 +270,7 @@ const ReportsPage = () => {
      KEY FIX: getAgentsByCreatorId (backend) does NOT join AgencyType —
      it returns only agencyTypeId. We therefore:
        1. Fetch all agency types available to this admin
-          (/api/agencyType/my → falls back to /api/agencyType)
+          (/api/agencyType)
        2. Build a lookup map: agencyTypeId → agencyType object
        3. Map over every agency and attach the resolved agencyType
 
@@ -294,12 +295,8 @@ const ReportsPage = () => {
             axios.get(`${BASE_URL}/api/kebele`, { headers }),
             // Returns ALL agencies created by this admin (createdBy = adminId)
             axios.get(`${BASE_URL}/api/agency/my-agents`, { headers }),
-            // Try admin-scoped types first, fall back to global list
-            axios
-              .get(`${BASE_URL}/api/agencyType/my`, { headers })
-              .catch(() =>
-                axios.get(`${BASE_URL}/api/agencyType`, { headers }),
-              ),
+            // Global agency-type list (there is no /api/agencyType/my route)
+            axios.get(`${BASE_URL}/api/agencyType`, { headers }),
           ]);
 
         /* ── Reports ── */

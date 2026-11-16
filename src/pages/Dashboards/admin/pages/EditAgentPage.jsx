@@ -3,10 +3,16 @@ import axios from "axios";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Save, Loader2 } from "lucide-react"; // Added Loader2
 import { useNavigate, useParams } from "react-router-dom";
+import { API_BASE } from "../../../../config/api";
 
 const EditAgentPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  // Admins and service-admins reach this page from their Agents list.
+  const backTo =
+    localStorage.getItem("role") === "service-admin"
+      ? "/dashboard/service-admin"
+      : "/dashboard/admin";
 
   const [agent, setAgent] = useState({
     name: "",
@@ -26,7 +32,7 @@ const EditAgentPage = () => {
     try {
       const token = localStorage.getItem("token");
       const res = await axios.get(
-        `https://bahirlink-backend-1.onrender.com/api/agency/${id}`,
+        `${API_BASE}/api/agency/${id}`,
         {
           headers: { Authorization: `Bearer ${token}` },
         },
@@ -54,7 +60,7 @@ const EditAgentPage = () => {
     try {
       const token = localStorage.getItem("token");
       const res = await axios.get(
-        "https://bahirlink-backend-1.onrender.com/api/agency-types",
+        `${API_BASE}/api/agencyType`,
         {
           headers: { Authorization: `Bearer ${token}` },
         },
@@ -80,7 +86,7 @@ const EditAgentPage = () => {
       setSaving(true);
       const token = localStorage.getItem("token");
       const res = await axios.put(
-        `https://bahirlink-backend-1.onrender.com/api/agency/${id}`,
+        `${API_BASE}/api/agency/${id}`,
         agent,
         {
           headers: { Authorization: `Bearer ${token}` },
@@ -89,7 +95,7 @@ const EditAgentPage = () => {
 
       if (res.data.success) {
         // Option: Replace alert with a toast library later
-        navigate("/dashboard/agency"); // Navigate back to the list
+        navigate(backTo); // Navigate back to the list
       }
     } catch (err) {
       alert(err.response?.data?.message || "Update failed");
@@ -110,7 +116,7 @@ const EditAgentPage = () => {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        onClick={() => navigate("/dashboard/agency")}
+        onClick={() => navigate(backTo)}
       />
 
       {/* Side Panel */}
@@ -130,7 +136,7 @@ const EditAgentPage = () => {
             </p>
           </div>
           <button
-            onClick={() => navigate("/dashboard/agency")}
+            onClick={() => navigate(backTo)}
             className="p-2 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors"
           >
             <X size={20} />

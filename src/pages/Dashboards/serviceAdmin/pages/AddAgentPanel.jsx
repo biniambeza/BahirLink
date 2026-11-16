@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import axios from "axios";
 import { X } from "lucide-react";
+import { API_BASE } from "../../../../config/api";
 
 const AddAgentPanel = ({ closePanel, refreshAgents }) => {
   const [form, setForm] = useState({
@@ -28,7 +29,7 @@ const AddAgentPanel = ({ closePanel, refreshAgents }) => {
         const token = localStorage.getItem("token");
 
         const res = await axios.get(
-          "https://bahirlink-backend-1.onrender.com/api/agencyType",
+          `${API_BASE}/api/agencyType`,
           {
             headers: { Authorization: `Bearer ${token}` },
           },
@@ -66,7 +67,7 @@ const AddAgentPanel = ({ closePanel, refreshAgents }) => {
       const token = localStorage.getItem("token");
 
       await axios.post(
-        "https://bahirlink-backend-1.onrender.com/api/agency",
+        `${API_BASE}/api/agency`,
         form,
         {
           headers: { Authorization: `Bearer ${token}` },

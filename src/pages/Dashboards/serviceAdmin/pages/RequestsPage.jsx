@@ -8,8 +8,8 @@ import {
   Briefcase,
   ClipboardList,
 } from "lucide-react";
+import { API_BASE } from "../../../../config/api";
 
-const API_BASE = "https://bahirlink-backend-1.onrender.com";
 
 const ServiceRequestsPage = () => {
   const [requests, setRequests] = useState([]);

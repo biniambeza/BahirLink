@@ -2,9 +2,9 @@ import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import axios from "axios";
 import { X } from "lucide-react";
+import { API_BASE } from "../../../../config/api";
 
 // Hardcoded directly to production backend service environment
-const API_BASE = "https://bahirlink-backend-1.onrender.com";
 
 const AddAgentPanel = ({ closePanel, refreshAgents }) => {
   const [form, setForm] = useState({

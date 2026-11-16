@@ -18,15 +18,12 @@ import {
   ArrowRight,
 } from "lucide-react";
 import axios from "axios";
+import { API_BASE, authHeaders, mediaUrl } from "../../../../config/api";
 import { motion, AnimatePresence } from "framer-motion";
 import AddCasePage from "./AddCasePage";
 
-// Dynamic Environment Base Routing Strategy
-const LOCAL_URL = "http://localhost:5000";
-const RENDER_URL = "https://bahirlink-backend-1.onrender.com"; // Replace with your actual Render URL
-
-let BASE_URL = LOCAL_URL;
-let API_URL = `${BASE_URL}/api/caseType`;
+const BASE_URL = API_BASE;
+const API_URL = `${API_BASE}/api/caseType`;
 
 const parseEnglish = (val) => {
   if (!val) return "";
@@ -63,22 +60,6 @@ const ResponderCasesPage = () => {
   const [categorySearchTerm, setCategorySearchTerm] = useState("");
 
   const navigate = useNavigate();
-
-  // --- DYNAMIC HEALTH CHECK SYNC ---
-  const verifyBackendConnectivity = useCallback(async () => {
-    try {
-      // Fast timeout ping to check local server availability
-      await axios.get(`${LOCAL_URL}/api/caseType`, { timeout: 1500 });
-      BASE_URL = LOCAL_URL;
-      API_URL = `${LOCAL_URL}/api/caseType`;
-    } catch (err) {
-      // If local is rejected or timed out, route permanently to Render
-      if (!err.response) {
-        BASE_URL = RENDER_URL;
-        API_URL = `${RENDER_URL}/api/caseType`;
-      }
-    }
-  }, []);
 
   // --- FETCH CASES LOGIC ---
   const fetchCases = useCallback(async () => {
@@ -117,12 +98,11 @@ const ResponderCasesPage = () => {
   // --- MAIN SYSTEM SYNC ---
   useEffect(() => {
     const initializePortalData = async () => {
-      await verifyBackendConnectivity();
       await fetchCases();
       await fetchCaseTypes();
     };
     initializePortalData();
-  }, [fetchCases, verifyBackendConnectivity]);
+  }, [fetchCases]);
 
   // --- CATEGORY SUBMIT LOGIC ---
   const handleCategorySubmit = async (e) => {
@@ -130,7 +110,11 @@ const ResponderCasesPage = () => {
     if (!name.trim()) return;
     setCategoryLoading(true);
     try {
-      const res = await axios.post(API_URL, { name: name.trim() });
+      const res = await axios.post(
+        API_URL,
+        { name: name.trim() },
+        { headers: authHeaders() },
+      );
       const newType = res.data?.data || res.data;
       setCaseTypes((prev) => [...prev, newType]);
       setName("");
@@ -424,10 +408,10 @@ const CaseCard = ({ c, onViewImage, onViewDetail }) => {
         <div className="relative h-64 bg-slate-100 overflow-hidden">
           {c.mediaUrl ? (
             <img
-              src={`${BASE_URL}${c.mediaUrl}`}
+              src={mediaUrl(c.mediaUrl)}
               alt={englishName}
               className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700 cursor-pointer"
-              onClick={() => onViewImage(`${BASE_URL}${c.mediaUrl}`)}
+              onClick={() => onViewImage(mediaUrl(c.mediaUrl))}
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center text-slate-300">

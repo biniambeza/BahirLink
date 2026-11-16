@@ -17,6 +17,7 @@ import {
   Eye,
   Info,
 } from "lucide-react";
+import { API_BASE, authHeaders, mediaUrl } from "../../../../config/api";
 
 /* ═══════════════════════════════════════════════════════
    HELPERS
@@ -220,35 +221,45 @@ const IncidentDetails = ({ incident, onClose, categories = [] }) => {
   const [reporter, setReporter] = useState(null);
   const [showImage, setShowImage] = useState(false);
   const navigate = useNavigate();
+  const hasIncident = Boolean(incident && (incident._id || incident.id));
 
-  if (!incident || (!incident._id && !incident.id)) return null;
-
-  const agencyData = JSON.parse(localStorage.getItem("agency") || "{}");
-  const isServiceUI = ["municipal", "electric", "water"].some((t) =>
-    renderEnglish(agencyData?.agencyType?.name).toLowerCase().includes(t),
-  );
-
+  // All hooks must run before any early return (rules of hooks).
   useEffect(() => {
+    if (!hasIncident) return undefined;
     let isMounted = true;
     const fetchReporter = async () => {
       try {
         const reporterId = incident.userId || incident.citizenId;
         if (!reporterId || incident.guestId) return;
-        const token = localStorage.getItem("token");
-        const res = await axios.get(
-          `https://bahirlink-backend.onrender.com/api/users/${reporterId}`,
-          { headers: { Authorization: `Bearer ${token}` } },
+        const res = await axios.get(`${API_BASE}/api/users/${reporterId}`, {
+          headers: authHeaders(),
+        });
+        const body = res.data || {};
+        if (isMounted) setReporter(body.user || body.data || null);
+      } catch (err) {
+        console.warn(
+          "Could not load reporter details:",
+          err.response?.data?.message || err.message,
         );
-        if (isMounted) setReporter(res.data.user);
-      } catch {
-        /* silent */
       }
     };
     fetchReporter();
     return () => {
       isMounted = false;
     };
-  }, [incident]);
+  }, [incident, hasIncident]);
+
+  if (!hasIncident) return null;
+
+  let agencyData = {};
+  try {
+    agencyData = JSON.parse(localStorage.getItem("agency") || "{}") || {};
+  } catch {
+    agencyData = {};
+  }
+  const isServiceUI = ["municipal", "electric", "water"].some((t) =>
+    renderEnglish(agencyData?.agencyType?.name).toLowerCase().includes(t),
+  );
 
   const categoryName = resolveDisplayCategory(incident, categories);
 
@@ -261,9 +272,7 @@ const IncidentDetails = ({ incident, onClose, categories = [] }) => {
       .filter((s) => s && s !== "—")
       .join(" • ") || "No address provided";
 
-  const mediaSrc = incident.mediaUrl
-    ? `https://bahirlink-backend.onrender.com${incident.mediaUrl}`
-    : null;
+  const mediaSrc = incident.mediaUrl ? mediaUrl(incident.mediaUrl) : null;
 
   const status = getStatusConfig(incident.status);
   const lat = incident.location?.latitude || incident.latitude;

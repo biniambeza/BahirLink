@@ -50,8 +50,9 @@ import {
 import { motion, AnimatePresence } from "framer-motion";
 
 import IncidentDetails from "./IncidentDetailPage";
+import { API_BASE } from "../../../../config/api";
 
-const BASE = "https://bahirlink-backend-1.onrender.com";
+const BASE = API_BASE;
 const API_BASE_URL = `${BASE}/api`;
 const SOCKET_URL = BASE;
 
@@ -289,7 +290,7 @@ const DashboardPage = () => {
           ? `${API_BASE_URL}/service/agency/${storedAgency.id}`
           : `${API_BASE_URL}/emergencies/agency/${storedAgency.id}/emergencies`;
         const categoryUrl = uiFlavor.isService
-          ? `${API_BASE_URL}/serviceCategories`
+          ? `${API_BASE_URL}/serviceCategory`
           : `${API_BASE_URL}/categories`;
 
         const [dataRes, teamRes, catRes] = await Promise.all([
@@ -298,7 +299,16 @@ const DashboardPage = () => {
             `${API_BASE_URL}/responderTeam/agency/${storedAgency.id}`,
             config,
           ),
-          axios.get(categoryUrl, config).catch(() => ({ data: { data: [] } })),
+          axios.get(categoryUrl, config).catch((err) => {
+            // Categories only label the charts; keep the dashboard usable but
+            // make the failure visible.
+            console.warn(
+              `Category fetch failed (${categoryUrl}):`,
+              err.response?.status,
+              err.response?.data?.message || err.message,
+            );
+            return { data: { data: [] } };
+          }),
         ]);
 
         let allItems = [];

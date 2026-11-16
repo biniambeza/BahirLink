@@ -3,6 +3,7 @@ import axios from "axios";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Save } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
+import { API_BASE } from "../../../../config/api";
 
 const EditAgentPage = () => {
   const { id } = useParams();
@@ -28,7 +29,7 @@ const EditAgentPage = () => {
       const token = localStorage.getItem("token");
 
       const res = await axios.get(
-        `https://bahirlink-backend-1.onrender.com/api/agency/${id}`,
+        `${API_BASE}/api/agency/${id}`,
         {
           headers: { Authorization: `Bearer ${token}` },
         },
@@ -59,7 +60,7 @@ const EditAgentPage = () => {
       const token = localStorage.getItem("token");
 
       const res = await axios.get(
-        "https://bahirlink-backend-1.onrender.com/api/agencyType",
+        `${API_BASE}/api/agencyType`,
         {
           headers: { Authorization: `Bearer ${token}` },
         },
@@ -92,7 +93,7 @@ const EditAgentPage = () => {
       const token = localStorage.getItem("token");
 
       const res = await axios.put(
-        `https://bahirlink-backend-1.onrender.com/api/agency/${id}`,
+        `${API_BASE}/api/agency/${id}`,
         agent,
         {
           headers: { Authorization: `Bearer ${token}` },

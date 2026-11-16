@@ -14,6 +14,7 @@ const AboutPage = lazy(() => import("./pages/AboutPage"));
 const ServicesPage = lazy(() => import("./pages/ServicesPage"));
 const ContactPage = lazy(() => import("./pages/ContactPage"));
 const LoginPage = lazy(() => import("./pages/auth/LoginPage"));
+const ChangePasswordPage = lazy(() => import("./pages/auth/ChangePasswordPage"));
 const AdminDashboard = lazy(() => import("./pages/Dashboards/admin/AdminDashboard"));
 const AgencyDashboard = lazy(() => import("./pages/Dashboards/agent/AgencyDashboard"));
 const ResponderDashboard = lazy(() => import("./pages/Dashboards/responder/ResponderDashboard"));
@@ -42,6 +43,7 @@ const PageLoader = () => (
 
 const INTERNAL_ROUTES = [
   "/login",
+  "/change-password",
   "/dashboard",
   "/edit-agent",
   "/incidents",
@@ -127,6 +129,16 @@ const App = () => {
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route
+            path="/change-password"
+            element={
+              <ProtectedRoute
+                role={["admin", "service-admin", "agency", "responder"]}
+              >
+                <ChangePasswordPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path="/dashboard/admin"
             element={
               <ProtectedRoute role="admin">
@@ -137,7 +149,7 @@ const App = () => {
           <Route
             path="/dashboard/service-admin"
             element={
-              <ProtectedRoute role="serviceadmin">
+              <ProtectedRoute role="service-admin">
                 <ServiceAdminDashboard />
               </ProtectedRoute>
             }
@@ -153,7 +165,7 @@ const App = () => {
           <Route
             path="/edit-agent/:id"
             element={
-              <ProtectedRoute role="agency">
+              <ProtectedRoute role={["admin", "service-admin"]}>
                 <EditAgentPage />
               </ProtectedRoute>
             }

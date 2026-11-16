@@ -15,9 +15,10 @@ import {
   ShieldPlus,
   ArrowRight,
 } from "lucide-react";
+import { API_BASE } from "../../../../config/api";
 
 // Pointed strictly to production instance
-const API = "https://bahirlink-backend.onrender.com/api";
+const API = `${API_BASE}/api`;
 
 /* ═══════════════════════════════════════════════════════
    LOCALIZATION HELPER (Amharic Safe Rendering)

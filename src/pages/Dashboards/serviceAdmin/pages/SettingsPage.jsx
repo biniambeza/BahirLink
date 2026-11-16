@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 import axios from "axios";
+import { API_BASE } from "../../../../config/api";
 
 const decodeJwt = (token) => {
   try {
@@ -44,7 +46,6 @@ const SettingsPage = () => {
   useEffect(() => {
     if (token) {
       const decoded = decodeJwt(token);
-      console.log("Your decrypted backend token contents:", decoded);
 
       if (decoded) {
         // Safe check across multiple fallback properties using optional chaining
@@ -71,7 +72,7 @@ const SettingsPage = () => {
     setListLoading(true);
     try {
       const res = await axios.get(
-        "https://bahirlink-backend-1.onrender.com/api/serviceType",
+        `${API_BASE}/api/serviceType`,
         {
           headers: { Authorization: `Bearer ${token}` },
         },
@@ -88,7 +89,7 @@ const SettingsPage = () => {
     setAgencyListLoading(true);
     try {
       const res = await axios.get(
-        "https://bahirlink-backend-1.onrender.com/api/agencyType/my-agents",
+        `${API_BASE}/api/agencyType/my-agents`,
         {
           headers: { Authorization: `Bearer ${token}` },
         },
@@ -127,18 +128,13 @@ const SettingsPage = () => {
     try {
       const payload = { name: value };
 
-      if (isAgencyType) {
-        if (userId) {
-          payload.creatorId = userId;
-        } else {
-          console.log(
-            "No frontend userId detected; relying entirely on backend auth middleware.",
-          );
-        }
+      // Without a userId the backend derives the creator from the token.
+      if (isAgencyType && userId) {
+        payload.creatorId = userId;
       }
 
       await axios.post(
-        `https://bahirlink-backend-1.onrender.com/api/${endpoint}`,
+        `${API_BASE}/api/${endpoint}`,
         payload,
         {
           headers: { Authorization: `Bearer ${token}` },
@@ -264,6 +260,26 @@ const SettingsPage = () => {
                 </div>
               ))
             )}
+          </div>
+        </section>
+
+        <hr className="border-gray-100" />
+
+        {/* --- ACCOUNT SECURITY SECTION --- */}
+        <section className="space-y-4">
+          <h2 className="text-xl font-semibold text-gray-800 border-l-4 border-slate-500 pl-3">
+            Account Security
+          </h2>
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 p-4 bg-gray-50 border rounded-2xl">
+            <p className="text-gray-500">
+              Change the password for your service-admin account.
+            </p>
+            <Link
+              to="/change-password"
+              className="px-8 py-3 bg-blue-600 text-white font-semibold rounded-2xl text-center"
+            >
+              Change Password
+            </Link>
           </div>
         </section>
 

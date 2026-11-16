@@ -12,6 +12,7 @@ import {
   Phone,
 } from "lucide-react";
 import axios from "axios";
+import { API_BASE } from "../../../../config/api";
 
 const AddCasePage = ({ onClose, onSaved }) => {
   const [newCase, setNewCase] = useState({
@@ -54,10 +55,10 @@ const AddCasePage = ({ onClose, onSaved }) => {
 
         const user = JSON.parse(storedUser);
         const [caseTypeRes, kebeleRes] = await Promise.all([
-          axios.get("https://bahirlink-backend-1.onrender.com/api/caseType", {
+          axios.get(`${API_BASE}/api/caseType`, {
             headers: { Authorization: `Bearer ${token}` },
           }),
-          axios.get("https://bahirlink-backend-1.onrender.com/api/kebele", {
+          axios.get(`${API_BASE}/api/kebele`, {
             headers: { Authorization: `Bearer ${token}` },
           }),
         ]);
@@ -147,7 +148,7 @@ const AddCasePage = ({ onClose, onSaved }) => {
       if (imageFile) data.append("media", imageFile);
 
       const res = await axios.post(
-        "https://bahirlink-backend-1.onrender.com/api/cases",
+        `${API_BASE}/api/cases`,
         data,
         {
           headers: {
