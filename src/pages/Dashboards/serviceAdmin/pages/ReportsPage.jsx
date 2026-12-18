@@ -24,6 +24,7 @@ import {
   Clock,
   TriangleAlert,
 } from "lucide-react";
+import { API_BASE } from "../../../../config/api";
 
 const renderEnglish = (val) => {
   if (!val) return "";
@@ -210,6 +211,9 @@ const agencyDot = (typeStr = "") => {
 /* ═══════════════════════════════════════════════════════
    MAIN — Service-based reports, upgraded to advanced UI & logic
 ═══════════════════════════════════════════════════════ */
+const API_URL = `${API_BASE}/api/emergencies/admin/all`;
+const KEBELES_URL = `${API_BASE}/api/kebele`;
+
 const ReportsPage = () => {
   const [reports, setReports] = useState([]);
   const [allKebeles, setAllKebeles] = useState([]);
@@ -225,9 +229,6 @@ const ReportsPage = () => {
   const [error, setError] = useState("");
   const [filtersOpen, setFiltersOpen] = useState(false);
 
-  const API_URL =
-    "https://bahirlink-backend-1.onrender.com/api/emergencies/admin/all";
-  const KEBELES_URL = "https://bahirlink-backend-1.onrender.com/api/kebele";
 
   /* ── Fetch reports + all kebeles in parallel ── */
   useEffect(() => {

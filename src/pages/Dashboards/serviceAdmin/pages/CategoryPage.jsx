@@ -11,6 +11,7 @@ import {
   X,
   CheckCircle2,
 } from "lucide-react";
+import { API_BASE } from "../../../../config/api";
 
 const CategoryPage = () => {
   // --- Data State ---
@@ -58,10 +59,10 @@ const CategoryPage = () => {
 
       const [catRes, typeRes] = await Promise.all([
         axios.get(
-          "https://bahirlink-backend-1.onrender.com/api/serviceCategory",
+          `${API_BASE}/api/serviceCategory`,
           { headers },
         ),
-        axios.get("https://bahirlink-backend-1.onrender.com/api/serviceType", {
+        axios.get(`${API_BASE}/api/serviceType`, {
           headers,
         }),
       ]);
@@ -139,7 +140,7 @@ const CategoryPage = () => {
 
       if (modalMode === "add") {
         await axios.post(
-          "https://bahirlink-backend-1.onrender.com/api/serviceCategory",
+          `${API_BASE}/api/serviceCategory`,
           payload,
           {
             headers,
@@ -147,7 +148,7 @@ const CategoryPage = () => {
         );
       } else {
         await axios.put(
-          `https://bahirlink-backend-1.onrender.com/api/serviceCategory/${selectedCategoryId}`,
+          `${API_BASE}/api/serviceCategory/${selectedCategoryId}`,
           payload,
           { headers },
         );

@@ -23,8 +23,8 @@ import {
   GitMerge,
   Radio,
 } from "lucide-react";
+import { API_BASE } from "../../../../config/api";
 
-const API_BASE = "https://bahirlink-backend-1.onrender.com";
 
 // ─── Design Tokens ────────────────────────────────────────────────────────────
 const T = {

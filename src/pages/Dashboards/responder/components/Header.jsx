@@ -2,8 +2,9 @@ import React, { useState, useEffect } from "react";
 import { Bell, Menu, Search, User, Loader2 } from "lucide-react";
 import { jwtDecode } from "jwt-decode";
 import axios from "axios";
+import { API_BASE } from "../../../../config/api";
 
-const BASE_URL = "http://localhost:5000";
+const BASE_URL = API_BASE;
 
 const ResponderHeader = ({ sidebarOpen, setSidebarOpen, active }) => {
   const [isServiceMode, setIsServiceMode] = useState(false);

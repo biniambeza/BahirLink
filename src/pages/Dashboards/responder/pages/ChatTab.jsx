@@ -7,6 +7,7 @@ import {
   Send, Shield, Loader2, Mic, Square, Play, Pause,
   RefreshCw, CheckCheck, Paperclip, Video, PhoneOff, X, Monitor,
 } from "lucide-react";
+import { API_BASE } from "../../../../config/api";
 
 /* ─────────────────────────────────────────────────────────────────────────────
    Audio unlock (iOS Safari requires user-gesture before AudioContext)
@@ -90,7 +91,7 @@ const isMineMsg = (m) => m?.senderType === "responderTeam";
 export default function ChatTab({
   emergencyId,
   token,
-  apiBaseUrl = "https://bahirlink-backend-1.onrender.com",
+  apiBaseUrl = API_BASE,
 }) {
   /* ── chat ── */
   const [status,           setStatus]           = useState("idle");
@@ -1028,7 +1029,7 @@ function MessageBubble({ m, mine, i, apiBaseUrl, playingKey, setPlayingKey }) {
     }}>
       {m.audioUrl ? (
         <TelegramAudioPlayer
-          url={`${apiBaseUrl}${m.audioUrl}`}
+          url={/^(https?:|blob:|data:)/i.test(m.audioUrl) ? m.audioUrl : `${apiBaseUrl}${m.audioUrl}`}
           isMine={mine}
           isPlaying={playingKey === i}
           onTogglePlay={() => setPlayingKey(playingKey === i ? null : i)}

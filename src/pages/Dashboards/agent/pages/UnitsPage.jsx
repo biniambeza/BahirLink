@@ -10,6 +10,7 @@ import {
 import { motion, AnimatePresence } from "framer-motion";
 import AddResponseTeamDrawer from "./AddResponseTeamPage";
 import EditResponderTeamDrawer from "./EditResponderTeamPage";
+import { API_BASE, authHeaders } from "../../../../config/api";
 
 // Utility to extract Agency ID from JWT
 const getLoggedAgencyId = () => {
@@ -42,7 +43,8 @@ const ResponseTeamPage = () => {
     try {
       // Configured directly to production backend cloud service
       const res = await fetch(
-        `https://bahirlink-backend-1.onrender.com/api/responderTeam/agency/${agencyId}`,
+        `${API_BASE}/api/responderTeam/agency/${agencyId}`,
+        { headers: authHeaders() },
       );
       const data = await res.json();
       setTeams(data.data || []);

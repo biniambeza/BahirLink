@@ -17,6 +17,7 @@ import {
   ChevronRight,
   Fingerprint,
 } from "lucide-react";
+import { API_BASE } from "../../../../config/api";
 
 /* ─── HELPERS ────────────────────────────────────────────────── */
 const decodeToken = (token) => {
@@ -102,7 +103,7 @@ const AgencySettingsPage = () => {
   const [showConfirm, setShowConfirm] = useState(false);
 
   // Pointed straight to production deployment
-  const BASE_URL = "https://bahirlink-backend.onrender.com/api/agency";
+  const BASE_URL = `${API_BASE}/api/agency`;
   const isValidEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
 
   const getRequestConfig = () => {

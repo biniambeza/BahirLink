@@ -8,9 +8,9 @@ import {
   ChevronRight,
   Loader2,
 } from "lucide-react";
+import { API_BASE } from "../../../../config/api";
 
 // Hardcoded directly to production backend service environment
-const API_BASE = "https://bahirlink-backend-1.onrender.com";
 
 // ─── Name Helpers ─────────────────────────────────────────────────────────────
 const parseName = (raw) => {

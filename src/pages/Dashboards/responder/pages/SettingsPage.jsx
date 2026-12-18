@@ -13,10 +13,11 @@ import {
   Eye,
   EyeOff,
 } from "lucide-react";
+import { API_BASE } from "../../../../config/api";
 
 /* ─── API CONFIGURATION ─────────────────────────────────────── */
 const API = axios.create({
-  baseURL: "https://bahirlink-backend-1.onrender.com/api",
+  baseURL: `${API_BASE}/api`,
 });
 
 API.interceptors.request.use((config) => {

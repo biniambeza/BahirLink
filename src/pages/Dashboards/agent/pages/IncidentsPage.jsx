@@ -26,6 +26,7 @@ import {
   ArrowUpDown,
 } from "lucide-react";
 import IncidentDetails from "./IncidentDetailPage";
+import { API_BASE } from "../../../../config/api";
 
 /* ═══════════════════════════════════════════════════════
    HELPERS
@@ -442,12 +443,12 @@ const IncidentsPage = () => {
       const headers = { Authorization: `Bearer ${token}` };
 
       const dataEndpoint = localIsService
-        ? `https://bahirlink-backend-1.onrender.com/api/service/agency/${agencyId}`
-        : `https://bahirlink-backend-1.onrender.com/api/emergencies/agency/${agencyId}/emergencies`;
+        ? `${API_BASE}/api/service/agency/${agencyId}`
+        : `${API_BASE}/api/emergencies/agency/${agencyId}/emergencies`;
       const catEndpoint = localIsService
-        ? `https://bahirlink-backend-1.onrender.com/api/serviceCategory/agency/${agencyId}`
-        : `https://bahirlink-backend-1.onrender.com/api/categories/by-agency/${agencyId}`;
-      const teamsEndpoint = `https://bahirlink-backend-1.onrender.com/api/responderTeam/agency/${agencyId}`;
+        ? `${API_BASE}/api/serviceCategory/agency/${agencyId}`
+        : `${API_BASE}/api/categories/by-agency/${agencyId}`;
+      const teamsEndpoint = `${API_BASE}/api/responderTeam/agency/${agencyId}`;
 
       const [dataRes, catRes, teamsRes] = await Promise.allSettled([
         axios.get(dataEndpoint, { headers }),

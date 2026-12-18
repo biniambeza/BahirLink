@@ -2,9 +2,10 @@ import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import axios from "axios";
 import { X, Shield, Mail, User, Phone, MapPin, CheckCircle, AlertCircle, Loader2 } from "lucide-react";
+import { API_BASE } from "../../../../config/api";
 
 // Shift structural layout from localhost endpoints to Render
-const API = "https://bahirlink-backend.onrender.com/api";
+const API = `${API_BASE}/api`;
 
 const renderEnglish = (val) => {
   if (val === null || val === undefined || val === "") return "—";

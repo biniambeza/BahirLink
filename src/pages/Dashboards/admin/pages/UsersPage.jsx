@@ -1,8 +1,9 @@
 import { useState, useEffect, useMemo } from "react";
 import axios from "axios";
+import { API_BASE } from "../../../../config/api";
 
 // Hardcoded directly to production backend service environment
-const BASE_URL = "https://bahirlink-backend-1.onrender.com";
+const BASE_URL = API_BASE;
 
 const injectStyles = () => {
   if (document.getElementById("users-styles")) return;

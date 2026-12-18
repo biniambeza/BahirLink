@@ -4,28 +4,7 @@ import { PlusCircle, Users, Edit2, ShieldAlert } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import AddAgentPanel from "./AddAgentPanel";
-
-// Production Render Server Fallback Configuration
-const LOCAL_API = "http://localhost:5000";
-const RENDER_API = "https://bahirlink-backend-1.onrender.com";
-
-let API_BASE = window.location.hostname === "localhost" ? LOCAL_API : RENDER_API;
-
-// Self-executing optimization fallback rule to check if localhost is down
-if (window.location.hostname === "localhost") {
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 2500);
-
-  fetch(`${LOCAL_API}/api/agency/my-agents`, { method: "HEAD", signal: controller.signal })
-    .then(() => {
-      clearTimeout(timeoutId);
-    })
-    .catch(() => {
-      clearTimeout(timeoutId);
-      console.warn("⚠️ Localhost server unreachable. Automatically routing payload requests to Render Production Environment.");
-      API_BASE = RENDER_API;
-    });
-}
+import { API_BASE } from "../../../../config/api";
 
 const AgentsPage = () => {
   const navigate = useNavigate();

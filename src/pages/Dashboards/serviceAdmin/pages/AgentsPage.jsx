@@ -5,6 +5,7 @@ import { PlusCircle, Users, Edit2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import AddAgentPanel from "./AddAgentPanel";
+import { API_BASE } from "../../../../config/api";
 
 const AgentsPage = () => {
   const navigate = useNavigate();
@@ -22,7 +23,7 @@ const AgentsPage = () => {
     try {
       const token = localStorage.getItem("token");
       const { data } = await axios.get(
-        "https://bahirlink-backend-1.onrender.com/api/agency/my-agents",
+        `${API_BASE}/api/agency/my-agents`,
         {
           headers: { Authorization: `Bearer ${token}` },
         },

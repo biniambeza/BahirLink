@@ -32,9 +32,10 @@ import {
   Cell,
 } from "recharts";
 import ServiceDetailPage from "./ServiceDetailPage";
+import { API_BASE } from "../../../../config/api";
 
 // ─── CONFIG ──────────────────────────────────────────────────────────────────
-const API = "https://bahirlink-backend-1.onrender.com/api";
+const API = `${API_BASE}/api`;
 const getToken = () => localStorage.getItem("token");
 const authHdrs = () => ({ Authorization: `Bearer ${getToken()}` });
 

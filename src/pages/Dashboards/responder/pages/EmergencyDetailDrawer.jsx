@@ -41,8 +41,8 @@ import {
   RefreshCw,
 } from "lucide-react";
 import ChatTab from "./ChatTab";
+import { API_BASE, authHeaders } from "../../../../config/api";
 
-const API_BASE = "https://bahirlink-backend-1.onrender.com";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // HELPERS
@@ -1896,7 +1896,6 @@ export default function EmergencyDetailDrawer({
   const [isDownloading, setIsDownloading] = useState(false);
 
   const token = getToken();
-  const apiPath = isService ? "service" : "emergencies";
   const prevIdRef = useRef(null);
 
   const isGroupRecord =
@@ -1924,15 +1923,55 @@ export default function EmergencyDetailDrawer({
     }
   }, [emergency]);
 
+  // Emerged (merged-group) statuses accepted by the backend model.
+  const EMERGED_STATUSES = ["reported", "in_progress", "resolved"];
+
+  // Child emergency ids of a merged group. Final reports are stored per
+  // emergency (POST /api/finalReport/:emergencyId), never per group.
+  const getMergedChildIds = async (groupId) => {
+    if (isGroupRecord) {
+      return emergency.emergencies
+        .map((e) => e?.id ?? e?._id)
+        .filter((v) => v !== undefined && v !== null);
+    }
+    try {
+      const res = await axios.get(`${API_BASE}/api/emerged/${groupId}`, {
+        headers: authHeaders(),
+      });
+      const group = res.data?.data || res.data;
+      const ids = (group?.emergencies || [])
+        .map((e) => e?.id ?? e?._id)
+        .filter((v) => v !== undefined && v !== null);
+      if (ids.length) return ids;
+    } catch (err) {
+      console.warn(
+        "Could not load merged group members:",
+        err.response?.data?.message || err.message,
+      );
+    }
+    const ownId = emergency?._id || emergency?.id;
+    return ownId ? [ownId] : [];
+  };
+
+  // The emergency whose final report represents the merged group: the
+  // record the responder opened if it is a member, otherwise the first one.
+  const getPrimaryEmergencyId = async () => {
+    if (!isMerged) return emergency?._id || emergency?.id;
+    if (isChildRecord) return emergency?._id || emergency?.id;
+    const ids = await getMergedChildIds(mergedGroupId);
+    return ids[0];
+  };
+
   const handleDownloadPDF = async () => {
     setIsDownloading(true);
     try {
-      const id = isMerged ? mergedGroupId : emergency?._id || emergency?.id;
+      const id = await getPrimaryEmergencyId();
+      if (!id) throw new Error("No emergency id for report");
       const res = await axios({
         url: `${API_BASE}/api/finalReport/download/${id}`,
         method: "GET",
         responseType: "blob",
-        headers: { Authorization: `Bearer ${token}` },
+        headers: authHeaders(),
       });
       const url = window.URL.createObjectURL(new Blob([res.data]));
       const a = document.createElement("a");
@@ -1960,6 +1999,8 @@ export default function EmergencyDetailDrawer({
       return;
     }
 
+    const headers = authHeaders();
+
     try {
       if (newStatus === "resolved" && reportPayload && !isService) {
         const fd = new FormData();
@@ -1973,21 +2014,78 @@ export default function EmergencyDetailDrawer({
         reportPayload.witnesses.forEach((w) => fd.append("witnesses[]", w));
         reportPayload.suspects.forEach((s) => fd.append("suspects[]", s));
 
-        const url = isMerged
-          ? `${API_BASE}/api/emerged/${id}/finalize`
-          : `${API_BASE}/api/finalReport/${id}`;
-        await axios.post(url, fd, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-      } else {
-        const url = isMerged
-          ? `${API_BASE}/api/emerged/${id}`
-          : `${API_BASE}/api/${apiPath}/${id}/status`;
-        const method = isMerged ? "put" : "patch";
-        await axios[method](
-          url,
+        if (!isMerged) {
+          // Creates the report and marks the emergency resolved.
+          await axios.post(`${API_BASE}/api/finalReport/${id}`, fd, {
+            headers,
+          });
+        } else {
+          // No group-level "finalize" endpoint exists: file the report
+          // against the primary member emergency, resolve the other members,
+          // then mark the group itself resolved.
+          const memberIds = await getMergedChildIds(id);
+          const primaryId = isChildRecord
+            ? emergency?._id || emergency?.id
+            : memberIds[0];
+          if (!primaryId) throw new Error("Merged group has no emergencies.");
+
+          await axios.post(`${API_BASE}/api/finalReport/${primaryId}`, fd, {
+            headers,
+          });
+          await Promise.all(
+            memberIds
+              .filter((m) => String(m) !== String(primaryId))
+              .map((m) =>
+                axios.patch(
+                  `${API_BASE}/api/emergencies/${m}/status`,
+                  { status: "resolved" },
+                  { headers },
+                ),
+              ),
+          );
+          await axios.put(
+            `${API_BASE}/api/emerged/${id}`,
+            {
+              status: "resolved",
+              summary: reportPayload.incidentSummary || undefined,
+            },
+            { headers },
+          );
+        }
+      } else if (isMerged) {
+        const memberIds = await getMergedChildIds(id);
+        await Promise.all(
+          memberIds.map((m) =>
+            axios.patch(
+              `${API_BASE}/api/emergencies/${m}/status`,
+              { status: newStatus },
+              { headers },
+            ),
+          ),
+        );
+        if (EMERGED_STATUSES.includes(newStatus)) {
+          await axios.put(
+            `${API_BASE}/api/emerged/${id}`,
+            { status: newStatus },
+            { headers },
+          );
+        }
+      } else if (isService) {
+        // Backend exposes PUT /api/service/:id (generic update), not
+        // PATCH /api/service/:id/status.
+        // TODO(backend): Service.status is ENUM("active","inactive","pending")
+        // while this UI sends reported/assigned/in_progress/resolved, so the
+        // update is rejected until the model/route supports workflow statuses.
+        await axios.put(
+          `${API_BASE}/api/service/${id}`,
           { status: newStatus },
-          { headers: { Authorization: `Bearer ${token}` } },
+          { headers },
+        );
+      } else {
+        await axios.patch(
+          `${API_BASE}/api/emergencies/${id}/status`,
+          { status: newStatus },
+          { headers },
         );
       }
 

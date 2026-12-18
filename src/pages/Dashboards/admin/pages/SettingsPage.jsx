@@ -1,10 +1,12 @@
 import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 import axios from "axios";
+import { API_BASE } from "../../../../config/api";
 
 /* ═══════════════════════════════════════════════════════
    CONSTANTS
 ═══════════════════════════════════════════════════════ */
-const BASE_URL = "https://bahirlink-backend-1.onrender.com";
+const BASE_URL = API_BASE;
 
 /* ── tiny keyframe injector ── */
 const injectStyles = () => {
@@ -397,6 +399,31 @@ const SettingsPage = () => {
             loading={emergencyLoading}
             list={emergencyTypeList}
           />
+
+          <div className="fade-up fade-up-2 card-glass rounded-3xl border border-blue-100 shadow-[0_4px_32px_rgba(37,99,235,0.08)] overflow-hidden">
+            <div className="h-1.5 w-full bg-gradient-to-r from-slate-700 to-blue-500" />
+            <div className="p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 rounded-2xl flex items-center justify-center text-white text-xl shadow-lg bg-gradient-to-r from-slate-700 to-blue-500">
+                  🔒
+                </div>
+                <div>
+                  <h2 className="text-[1.15rem] font-bold text-slate-900 leading-tight">
+                    Account Security
+                  </h2>
+                  <p className="text-[12px] text-slate-400 font-medium mt-0.5">
+                    Change the password for your admin account
+                  </p>
+                </div>
+              </div>
+              <Link
+                to="/change-password"
+                className="shimmer-btn px-6 py-3 rounded-2xl text-white text-[13px] font-bold tracking-wide text-center"
+              >
+                Change Password
+              </Link>
+            </div>
+          </div>
         </div>
 
         {/* footer */}
